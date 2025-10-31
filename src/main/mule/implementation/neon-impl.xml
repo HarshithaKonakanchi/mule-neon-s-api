@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="neon-insert-impl-subflow" doc:id="6479c784-2657-4d3e-92e2-2afda6df00b7" >
+		<logger level="INFO" doc:name="start" doc:id="d8eccc60-9fec-4b5e-98a3-f5122d654996" message='flow  "neon-impl-subflow" started'/>
+		<db:insert doc:name="Insert in student_results table" doc:id="dcce6ebb-5267-4ad8-acc0-98f96a19fdb0" config-ref="Database_Config">
+			<db:sql ><![CDATA[INSERT INTO student_results (
+    rollno,
+    studentname,
+    emailid,
+    university,
+    college,
+    batchcode,
+    branch,
+    semester,
+    grade,
+    finalresult,
+    sentnotification
+)
+VALUES (
+    :RollNo,
+    :StudentName,
+    :EmailId,
+    :University,
+    :College,
+    :BatchCode,
+    :Branch,
+    :Semester,
+    :Grade,
+    :FinalResult,
+    :Notification
+)
+]]></db:sql>
+			<db:input-parameters ><![CDATA[#[payload]]]></db:input-parameters>
+		</db:insert>
+		<ee:transform doc:name="response payload" doc:id="269aa906-e691-48ae-bbff-c321f65d2659">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="end" doc:id="dc86cd57-b3be-477d-9111-1fe7615bcfc7" message='flow  "neon-impl-subflow" ended'/>
+	</sub-flow>
+	<sub-flow name="neon-status-impl-subflow" doc:id="e4251462-fa92-4a23-a77c-f94fa592d4bc" >
+		<logger level="INFO" doc:name="start" doc:id="12cec042-c559-4b5a-9f47-cecd03d67ef6" message='flow  "neon-status-impl-subflow" started'/>
+		<db:select doc:name="fetch sentnotification details" doc:id="c56890ff-e0ce-401f-9a1c-9f00c1a0d009" config-ref="Database_Config">
+			<db:sql ><![CDATA[#["select sentnotification from student_results where rollno ='" ++ attributes.uriParams.RollNo ++ "'"]]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="response payload" doc:id="c5374fdb-9aee-4efe-9aa4-461f19fa1954" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="end" doc:id="ef1fef1c-af2a-43b6-8674-3b8fd920e27c" message='flow  "neon-status-impl-subflow" started'/>
+	</sub-flow>
+</mule>

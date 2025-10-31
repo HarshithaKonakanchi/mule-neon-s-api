@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+        <flow name="mule-neon-s-api-main" doc:id="a0c6e01b-1f67-4950-9928-8256103be93d">
+        <http:listener config-ref="neon-sys-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="mule-neon-s-api-config" />
+    </flow>
+    <flow name="get:\students\(RollNo):mule-neon-s-api-config" doc:id="352dcd7f-bcf9-4fef-b655-f4e1acef2148">
+		<flow-ref doc:name="neon-status-impl-subflow" doc:id="fec7749a-6408-41d9-b51e-77ec8394eadd" name="neon-status-impl-subflow"/>
+    </flow>
+    <flow name="post:\students:application\json:mule-neon-s-api-config" doc:id="7a7189cc-9628-4aa6-b5fc-fc6675795dcb">
+		<flow-ref doc:name="neon-insert-impl-subflow" doc:id="79159cdb-aeea-49af-964e-7cc63691bbc0" name="neon-insert-impl-subflow"/>
+    </flow>
+</mule>

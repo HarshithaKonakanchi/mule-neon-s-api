@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="neon-api-spec-test-suite.xml" />
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest" doc:id="645555e7-7b36-46ab-868e-08b8345b71d7" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ccf02284-e554-4c36-87fc-ded045bb12d3" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="dcce6ebb-5267-4ad8-acc0-98f96a19fdb0" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json&#10;---&#10;{&#10;  "generatedKeys": {&#10;    &#10;  },&#10;  "affectedRows": 1&#10;}]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="4a8ed9bb-f410-4e79-a851-a0eeb94c4d34" >
+				<munit:payload value='#[output application/json&#10;---&#10;{&#10;  "RollNo": "21ECE1099",&#10;  "StudentName": "Harshi",&#10;  "EmailId": "alice.johnson@example.com",&#10;  "University": "JNTU",&#10;  "College": "ACE Engineering College",&#10;  "BatchCode": "B2025",&#10;  "Branch": "CSE",&#10;  "Semester": "3-2",&#10;  "Grade": "A",&#10;  "FinalResult": "Pass",&#10;  "Notification": "Y"&#10;}]' mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="e1266bf5-04f7-4f90-adb2-05a671792de4" name="post:\students:application\json:mule-neon-s-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="0d2aa6c2-4186-41f6-a4a6-df6c6bedcc6c" expression="#[payload]" is="#[MunitTools::notNullValue()]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest1" doc:id="43de2b10-2b92-4b21-9045-ccd0d6a1ac17" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="9d3e3396-a372-4372-8bf0-4023bcfd218d" processor="db:select" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="c56890ff-e0ce-401f-9a1c-9f00c1a0d009" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json&#10;---&#10;[&#10; {&#10;   sentnotification : 'N'&#10; }&#10;]]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="e9b660a7-eaea-4dd8-9f93-684119eabe1c" >
+				<munit:attributes value='#[output application/json&#10;---&#10;{&#10;	uriParams:&#10;	{&#10;		RollNo : "21ECE1009"&#10;	}&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="ac8b7e1c-e948-4b9e-b536-4466a038f0d2" name="get:\students\(RollNo):mule-neon-s-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="ece0bcc1-1ae0-4472-834d-4004bee0035d" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest2" doc:id="bd5c6e52-1281-4055-9b01-a38a0164f914" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ab9f6ac2-3de8-46c7-925a-f2ae01c640de" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="a8a04aec-a87d-4064-b75c-8244612cf44b" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="d5055f2f-b7e8-4bf6-a7f8-1ee6063a50bb" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest3" doc:id="3e83587b-3cc2-4c0c-a998-b888bd1dd12a" description="Test" expectedErrorType="APIKIT:NOT_FOUND" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="05bcae57-8450-4a3f-aaea-bf2664153598" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="b0c869d0-b3f4-429c-802c-3af617c5a71f" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="ee99faa8-bca4-4d82-9345-31271a39c696" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest4" doc:id="0f6473b5-adba-4c72-805a-a9dc56a87a95" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="4e0cd517-b61a-40ad-a563-3c593ed7060f" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="12426bca-a51a-4eda-bee9-3170042d41fc" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="10d8e406-30cd-4522-996c-7540d50db368" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest5" doc:id="d92930df-34df-4428-be48-c766558e710f" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="47fdde9d-bdd3-4e3b-8321-30384928d0d6" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="a37a8af0-e06b-4e24-ba74-b99669511001" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="3656797f-29de-48d1-b029-f1f7c3ef2f21" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest6" doc:id="ea419e0b-c969-422a-8ef1-1d012bffbb60" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="230ff011-e108-4680-b227-5f649e7db09d" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="fd0d03dd-6ebb-4e4e-ac8b-c15f58974658" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="faf14f0e-5063-43fd-9785-7bed51c378f0" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest7" doc:id="2bc8afcc-295c-4f83-91b0-f8b322393f8c" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="6fdf2da1-324a-415e-aa19-3bf4d471b5c6" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="13dbdcaf-35a5-4329-976b-acb651f7150c" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="1e92761e-3603-4fb2-b523-ab928f561333" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest8" doc:id="eb07873d-bb6b-4c4c-a59d-5c2adc2c449f" description="Test" expectedErrorType="DB:BAD_SQL_SYNTAX" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="fb546889-105f-4969-ab68-e9053d24f5fc" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:BAD_SQL_SYNTAX" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="18fa73b2-9d81-427d-a314-c830865c6ea4" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="8b2d3f5b-c078-48b0-95c1-a81847d4b544" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest9" doc:id="27b8443a-e994-4e15-ace4-edee46151625" description="Test" expectedErrorType="DB:CONNECTIVITY" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3de1f59c-60db-42ea-9a26-29fa64857ab9" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="d4cd0e4e-ec05-4188-b5ea-aec09f257ea4" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="a206623c-7524-4034-9e5d-3b6c3343cb2e" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest10" doc:id="c273c7ad-d38f-4aa7-ab0e-b8c2c2d67480" description="Test" expectedErrorType="DB:QUERY_EXECUTION" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="422bb888-2ef8-41f0-a54f-60dc87b47f8c" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:QUERY_EXECUTION" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="3a242068-93e7-4207-bbc3-88b46d0cc405" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="74e6dfc2-0324-4780-8ae8-419bf0179999" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="neon-api-spec-test-suite-mule-neon-s-api-mainTest11" doc:id="520660a3-20e2-40e9-8424-c0cba3f3300e" description="Test" expectedErrorType="DB:RETRY_EXHAUSTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="d7e3a79f-6196-4e0c-b23c-5287197688ed" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="mule-neon-s-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:RETRY_EXHAUSTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mule-neon-s-api-main" doc:id="e0d606ed-d94a-436e-bafa-77b63fe3966f" name="mule-neon-s-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="6c62a340-ba79-402e-9855-4b7f191e3f8a" expression="#[payload]" is="#[MunitTools::notNullValue()]" />
+		</munit:validation>
+	</munit:test>
+
+
+</mule>
